@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Register | TaskFlow{% endblock %}
+
+{% block content %}
+  <section class="section-block auth-section">
+    <div class="container auth-grid">
+      <div class="auth-copy">
+        <span class="eyebrow">Create Account</span>
+        <h1>Start using a structured task manager built for productivity.</h1>
+        <p>
+          Register to get your own secure dashboard for daily planning, task tracking and progress
+          management.
+        </p>
+        <ul class="check-list">
+          <li>Create and manage personal tasks.</li>
+          <li>Track completed and pending work visually.</li>
+          <li>Use the same experience on laptop and mobile.</li>
+        </ul>
+      </div>
+
+      <article class="form-card">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Registration</span>
+            <h2>Set up your account</h2>
+          </div>
+        </div>
+        <form method="post" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ next_target }}">
+
+          <label class="field">
+            <span>Full name</span>
+            <input type="text" name="full_name" value="{{ form_data['full_name'] }}" placeholder="Your full name" required>
+            {% if errors.get('full_name') %}
+              <small class="field-error">{{ errors["full_name"] }}</small>
+            {% endif %}
+          </label>
+
+          <label class="field">
+            <span>Email address</span>
+            <input type="email" name="email" value="{{ form_data['email'] }}" placeholder="student@example.com" required>
+            {% if errors.get('email') %}
+              <small class="field-error">{{ errors["email"] }}</small>
+            {% endif %}
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" name="password" placeholder="Minimum 8 characters" required>
+            {% if errors.get('password') %}
+              <small class="field-error">{{ errors["password"] }}</small>
+            {% endif %}
+          </label>
+
+          <label class="field">
+            <span>Confirm password</span>
+            <input type="password" name="confirm_password" placeholder="Re-enter the password" required>
+            {% if errors.get('confirm_password') %}
+              <small class="field-error">{{ errors["confirm_password"] }}</small>
+            {% endif %}
+          </label>
+
+          <button type="submit" class="button button-primary button-block">Create account</button>
+        </form>
+        <p class="form-footnote">
+          Already registered? <a href="{{ url_for('auth.login') }}">Login here</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+{% endblock %}

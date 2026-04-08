@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Login | TaskFlow{% endblock %}
+
+{% block content %}
+  <section class="section-block auth-section">
+    <div class="container auth-grid">
+      <div class="auth-copy">
+        <span class="eyebrow">Secure Login</span>
+        <h1>Access your personal task workspace.</h1>
+        <p>
+          Sign in to create, update and track tasks that only you can access. The application keeps
+          every user's task list private and session-protected.
+        </p>
+        <ul class="check-list">
+          <li>Private per-user task storage.</li>
+          <li>Fast task status updates.</li>
+          <li>Responsive workflow across devices.</li>
+        </ul>
+      </div>
+
+      <article class="form-card">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Login</span>
+            <h2>Welcome back</h2>
+          </div>
+        </div>
+        <form method="post" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ next_target }}">
+
+          <label class="field">
+            <span>Email address</span>
+            <input type="email" name="email" value="{{ form_data['email'] }}" placeholder="student@example.com" required>
+            {% if errors.get('email') %}
+              <small class="field-error">{{ errors["email"] }}</small>
+            {% endif %}
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" name="password" placeholder="Enter your password" required>
+          </label>
+
+          <button type="submit" class="button button-primary button-block">Login</button>
+        </form>
+        <p class="form-footnote">
+          New here? <a href="{{ url_for('auth.register') }}">Create an account</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+{% endblock %}

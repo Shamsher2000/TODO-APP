@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Task Board | TaskFlow{% endblock %}
+
+{% block content %}
+  <section class="section-block">
+    <div class="container">
+      <div class="panel-heading section-heading-inline">
+        <div>
+          <span class="eyebrow">Task Board</span>
+          <h1>Manage your tasks in one place.</h1>
+          <p class="muted-text">
+            Filter, search and update tasks while keeping everything organized by status and due date.
+          </p>
+        </div>
+        <a href="{{ url_for('core.dashboard') }}" class="button button-secondary">Back to dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block compact-top">
+    <div class="container board-layout">
+      <aside class="board-sidebar">
+        <div class="status-summary">
+          <article class="mini-stat">
+            <span>Total</span>
+            <strong>{{ counts["total_tasks"] or 0 }}</strong>
+          </article>
+          <article class="mini-stat">
+            <span>Pending</span>
+            <strong>{{ counts["pending_tasks"] or 0 }}</strong>
+          </article>
+          <article class="mini-stat">
+            <span>Completed</span>
+            <strong>{{ counts["completed_tasks"] or 0 }}</strong>
+          </article>
+        </div>
+
+        {% set form_title = "Create a new task" %}
+        {% set form_action = url_for('tasks.create') %}
+        {% set submit_label = "Save task" %}
+        {% set redirect_to = url_for('tasks.index') %}
+        {% include "components/task_form.html" %}
+      </aside>
+
+      <div class="board-content">
+        <article class="panel-card">
+          <form method="get" class="filter-grid">
+            <label class="field">
+              <span>Search</span>
+              <input type="search" name="q" value="{{ filters['q'] }}" placeholder="Search by title or description">
+            </label>
+
+            <label class="field">
+              <span>Status</span>
+              <select name="status">
+                <option value="all" {% if filters['status'] == 'all' %}selected{% endif %}>All tasks</option>
+                <option value="pending" {% if filters['status'] == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="completed" {% if filters['status'] == 'completed' %}selected{% endif %}>Completed</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Sort by</span>
+              <select name="sort">
+                <option value="due_asc" {% if filters['sort'] == 'due_asc' %}selected{% endif %}>Due date ascending</option>
+                <option value="due_desc" {% if filters['sort'] == 'due_desc' %}selected{% endif %}>Due date descending</option>
+                <option value="updated_desc" {% if filters['sort'] == 'updated_desc' %}selected{% endif %}>Recently updated</option>
+                <option value="created_desc" {% if filters['sort'] == 'created_desc' %}selected{% endif %}>Recently created</option>
+              </select>
+            </label>
+
+            <div class="field field-action">
+              <span>Apply</span>
+              <button type="submit" class="button button-primary">Filter tasks</button>
+            </div>
+          </form>
+        </article>
+
+        {% if tasks %}
+          <div class="task-grid">
+            {% for task in tasks %}
+              <article class="task-card">
+                <div class="task-card-top">
+                  <span class="pill pill-{{ task['status'] }}">{{ task["status"]|title }}</span>
+                  <small>
+                    {% if task["due_date"] %}
+                      Due {{ task["due_date"] }}
+                    {% else %}
+                      No due date
+                    {% endif %}
+                  </small>
+                </div>
+
+                <h3>{{ task["title"] }}</h3>
+                <p>{{ task["description"] or "No description added yet." }}</p>
+
+                <div class="task-card-meta">
+                  <span>Created {{ task["created_at"][:10] }}</span>
+                  <span>Updated {{ task["updated_at"][:16] }}</span>
+                </div>
+
+                <div class="task-card-actions">
+                  <form method="post" action="{{ url_for('tasks.update_status', task_id=task['id']) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="redirect_to" value="{{ url_for('tasks.index') }}">
+                    <input
+                      type="hidden"
+                      name="status"
+                      value="{% if task['status'] == 'pending' %}completed{% else %}pending{% endif %}"
+                    >
+                    <button type="submit" class="button button-ghost">
+                      {% if task["status"] == "pending" %}Mark done{% else %}Mark pending{% endif %}
+                    </button>
+                  </form>
+                  <a href="{{ url_for('tasks.edit', task_id=task['id']) }}" class="button button-secondary">Edit</a>
+                  <form
+                    method="post"
+                    action="{{ url_for('tasks.delete', task_id=task['id']) }}"
+                    data-confirm="Delete this task permanently?"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="redirect_to" value="{{ url_for('tasks.index') }}">
+                    <button type="submit" class="button button-danger">Delete</button>
+                  </form>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state wide">
+            <h3>No tasks match the current filters</h3>
+            <p>Try adjusting the search, choosing another status, or creating a new task.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

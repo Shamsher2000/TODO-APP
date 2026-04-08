@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Task | TaskFlow{% endblock %}
+
+{% block content %}
+  <section class="section-block">
+    <div class="container narrow-layout">
+      <div class="panel-heading section-heading-inline">
+        <div>
+          <span class="eyebrow">Update Task</span>
+          <h1>Edit task details</h1>
+          <p class="muted-text">
+            Adjust the title, description, due date or task status without affecting other users' data.
+          </p>
+        </div>
+        <a href="{{ url_for('tasks.index') }}" class="button button-secondary">Back to task board</a>
+      </div>
+
+      {% set form_title = "Edit selected task" %}
+      {% set form_action = url_for('tasks.edit', task_id=task['id']) %}
+      {% set submit_label = "Update task" %}
+      {% set redirect_to = url_for('tasks.index') %}
+      {% include "components/task_form.html" %}
+    </div>
+  </section>
+{% endblock %}

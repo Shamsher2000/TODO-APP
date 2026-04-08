@@ -1,0 +1,68 @@
+<article class="form-card">
+  <div class="panel-heading">
+    <div>
+      <span class="eyebrow">Task form</span>
+      <h2>{{ form_title }}</h2>
+    </div>
+  </div>
+
+  <form method="post" action="{{ form_action }}" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="redirect_to" value="{{ redirect_to }}">
+
+    <label class="field">
+      <span>Task title</span>
+      <input
+        type="text"
+        name="title"
+        value="{{ form_data.get('title', '') }}"
+        placeholder="Example: Prepare project presentation"
+        maxlength="120"
+        required
+      >
+      {% if errors.get('title') %}
+        <small class="field-error">{{ errors["title"] }}</small>
+      {% endif %}
+    </label>
+
+    <label class="field">
+      <span>Description</span>
+      <textarea
+        name="description"
+        rows="4"
+        placeholder="Add useful task details, deadlines or notes."
+      >{{ form_data.get('description', '') }}</textarea>
+      {% if errors.get('description') %}
+        <small class="field-error">{{ errors["description"] }}</small>
+      {% endif %}
+    </label>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Due date</span>
+        <input type="date" name="due_date" value="{{ form_data.get('due_date', '') }}">
+        {% if errors.get('due_date') %}
+          <small class="field-error">{{ errors["due_date"] }}</small>
+        {% endif %}
+      </label>
+
+      <label class="field">
+        <span>Status</span>
+        <select name="status">
+          <option value="pending" {% if form_data.get('status', 'pending') == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="completed" {% if form_data.get('status') == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        {% if errors.get('status') %}
+          <small class="field-error">{{ errors["status"] }}</small>
+        {% endif %}
+      </label>
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="button button-primary">{{ submit_label }}</button>
+      {% if request.endpoint == 'tasks.edit' %}
+        <a href="{{ url_for('tasks.index') }}" class="button button-secondary">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+</article>

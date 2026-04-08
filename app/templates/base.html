@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}TaskFlow{% endblock %}</title>
+    <meta
+      name="description"
+      content="TaskFlow is a responsive Flask-based task management system built for secure multi-user productivity."
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="container nav-row">
+          <a class="brand" href="{{ url_for('core.home') }}">
+            <span class="brand-mark">TF</span>
+            <span class="brand-copy">
+              <strong>TaskFlow</strong>
+              <small>Secure task management</small>
+            </span>
+          </a>
+
+          <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+            Menu
+          </button>
+
+          <nav id="site-nav" class="site-nav" data-nav-panel>
+            {% if current_user %}
+              <a
+                href="{{ url_for('core.dashboard') }}"
+                class="{% if request.endpoint == 'core.dashboard' %}active{% endif %}"
+              >
+                Dashboard
+              </a>
+              <a
+                href="{{ url_for('tasks.index') }}"
+                class="{% if request.endpoint and request.endpoint.startswith('tasks.') %}active{% endif %}"
+              >
+                Tasks
+              </a>
+              <span class="nav-user">{{ current_user["full_name"] }}</span>
+              <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="button button-ghost">Logout</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('core.home') }}#features">Features</a>
+              <a href="{{ url_for('auth.login') }}">Login</a>
+              <a href="{{ url_for('auth.register') }}" class="button button-primary nav-cta">Create account</a>
+            {% endif %}
+          </nav>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="container">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <section class="flash-stack" aria-live="polite">
+                {% for category, message in messages %}
+                  <div class="flash flash-{{ category }}" data-auto-dismiss>
+                    <div>
+                      <strong>{{ category|title }}</strong>
+                      <p>{{ message }}</p>
+                    </div>
+                    <button type="button" class="flash-close" data-dismiss-flash aria-label="Dismiss message">
+                      x
+                    </button>
+                  </div>
+                {% endfor %}
+              </section>
+            {% endif %}
+          {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="site-footer">
+        <div class="container footer-row">
+          <div>
+            <strong>TaskFlow</strong>
+            <p>Responsive full-stack task management for mobile and laptop screens.</p>
+          </div>
+          <div class="footer-meta">
+            <span>Built with Flask, SQLite, HTML, CSS and JavaScript.</span>
+            <span>Ready for GitHub and deployment.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

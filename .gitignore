@@ -1,0 +1,31 @@
+# Python virtual environments
+.flask-venv/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local environment files
+.env
+.env.local
+
+# Local data and temp files
+.tmp/
+data/*.db
+data/*.db-journal
+!data/.gitkeep
+
+# Tooling leftovers
+node_modules/
+package-lock.json
+package.json
+.python/
+python-embed.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

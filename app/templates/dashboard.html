@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | TaskFlow{% endblock %}
+
+{% block content %}
+  <section class="section-block dashboard-hero">
+    <div class="container dashboard-header">
+      <div>
+        <span class="eyebrow">Dashboard</span>
+        <h1>Welcome back, {{ current_user["full_name"].split()[0] }}.</h1>
+        <p>
+          Stay on top of your deadlines with quick task capture, progress visibility and organized
+          personal planning.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a href="{{ url_for('tasks.index') }}" class="button button-secondary">Open all tasks</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block compact-top">
+    <div class="container stats-grid">
+      <article class="stat-card">
+        <span>Total tasks</span>
+        <strong>{{ stats["total_tasks"] or 0 }}</strong>
+        <small>Everything created in your account.</small>
+      </article>
+      <article class="stat-card">
+        <span>Completed</span>
+        <strong>{{ stats["completed_tasks"] or 0 }}</strong>
+        <small>Tasks marked as done.</small>
+      </article>
+      <article class="stat-card">
+        <span>Pending</span>
+        <strong>{{ stats["pending_tasks"] or 0 }}</strong>
+        <small>Tasks waiting for action.</small>
+      </article>
+      <article class="stat-card">
+        <span>Overdue</span>
+        <strong>{{ stats["overdue_tasks"] or 0 }}</strong>
+        <small>Pending tasks with passed due dates.</small>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block compact-top">
+    <div class="container dashboard-grid">
+      <div class="stack-column">
+        {% set form_title = "Quick add a task" %}
+        {% set form_action = url_for('tasks.create') %}
+        {% set submit_label = "Create task" %}
+        {% set redirect_to = url_for('core.dashboard') %}
+        {% set form_data = empty_task %}
+        {% set errors = {} %}
+        {% include "components/task_form.html" %}
+      </div>
+
+      <div class="stack-column">
+        <article class="panel-card">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Progress snapshot</span>
+              <h2>{{ completion_rate }}% complete</h2>
+            </div>
+            <span class="pill pill-neutral">{{ stats["completed_tasks"] or 0 }} finished</span>
+          </div>
+          <p class="muted-text">
+            Use the status toggle to move work between pending and completed without leaving the
+            dashboard.
+          </p>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: {{ completion_rate }}%;"></div>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Upcoming tasks</span>
+              <h2>Your next priorities</h2>
+            </div>
+          </div>
+          {% if upcoming_tasks %}
+            <div class="task-list">
+              {% for task in upcoming_tasks %}
+                <article class="task-list-item">
+                  <div>
+                    <div class="task-heading-row">
+                      <strong>{{ task["title"] }}</strong>
+                      <span class="pill pill-{{ task['status'] }}">{{ task["status"]|title }}</span>
+                    </div>
+                    <p>{{ task["description"] or "No description added yet." }}</p>
+                    <small>
+                      {% if task["due_date"] %}
+                        Due on {{ task["due_date"] }}
+                      {% else %}
+                        No due date set
+                      {% endif %}
+                    </small>
+                  </div>
+                  <div class="task-actions">
+                    <form method="post" action="{{ url_for('tasks.update_status', task_id=task['id']) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="redirect_to" value="{{ url_for('core.dashboard') }}">
+                      <input
+                        type="hidden"
+                        name="status"
+                        value="{% if task['status'] == 'pending' %}completed{% else %}pending{% endif %}"
+                      >
+                      <button type="submit" class="button button-ghost">
+                        {% if task["status"] == "pending" %}Mark done{% else %}Mark pending{% endif %}
+                      </button>
+                    </form>
+                    <a href="{{ url_for('tasks.edit', task_id=task['id']) }}" class="button button-secondary">
+                      Edit
+                    </a>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <h3>No tasks yet</h3>
+              <p>Create your first task to start tracking progress.</p>
+            </div>
+          {% endif %}
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block compact-top">
+    <div class="container">
+      <div class="panel-heading section-heading-inline">
+        <div>
+          <span class="eyebrow">Recently updated</span>
+          <h2>Recent task activity</h2>
+        </div>
+        <a href="{{ url_for('tasks.index') }}" class="button button-secondary">View task board</a>
+      </div>
+
+      {% if recent_tasks %}
+        <div class="task-grid">
+          {% for task in recent_tasks %}
+            <article class="task-card">
+              <div class="task-card-top">
+                <span class="pill pill-{{ task['status'] }}">{{ task["status"]|title }}</span>
+                <small>Updated {{ task["updated_at"][:16] }}</small>
+              </div>
+              <h3>{{ task["title"] }}</h3>
+              <p>{{ task["description"] or "No description added yet." }}</p>
+              <div class="task-card-meta">
+                <span>
+                  {% if task["due_date"] %}
+                    Due {{ task["due_date"] }}
+                  {% else %}
+                    Flexible timeline
+                  {% endif %}
+                </span>
+              </div>
+              <div class="task-card-actions">
+                <a href="{{ url_for('tasks.edit', task_id=task['id']) }}" class="button button-secondary">Edit</a>
+                <form
+                  method="post"
+                  action="{{ url_for('tasks.delete', task_id=task['id']) }}"
+                  data-confirm="Delete this task permanently?"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="redirect_to" value="{{ url_for('core.dashboard') }}">
+                  <button type="submit" class="button button-danger">Delete</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state wide">
+          <h3>Your activity feed is empty</h3>
+          <p>As soon as you create or edit tasks, the latest updates will appear here.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

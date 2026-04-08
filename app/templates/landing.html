@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}TaskFlow | Final Year Project{% endblock %}
+
+{% block content %}
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Final Year Project Ready</span>
+        <h1>Organise tasks with a clean, secure and responsive web application.</h1>
+        <p class="hero-text">
+          TaskFlow is a polished task management system built on the stack described in your project
+          document: Flask, SQLite, HTML, CSS and JavaScript. It supports secure multi-user access,
+          task CRUD workflows, and status tracking across laptop and mobile screens.
+        </p>
+        <div class="hero-actions">
+          <a href="{{ url_for('auth.register') }}" class="button button-primary">Start managing tasks</a>
+          <a href="{{ url_for('auth.login') }}" class="button button-secondary">Sign in</a>
+        </div>
+        <div class="metric-row">
+          <article class="metric-card">
+            <strong>{{ platform_stats["user_count"] or 0 }}</strong>
+            <span>Registered users</span>
+          </article>
+          <article class="metric-card">
+            <strong>{{ platform_stats["task_count"] or 0 }}</strong>
+            <span>Tracked tasks</span>
+          </article>
+          <article class="metric-card">
+            <strong>{{ platform_stats["completed_count"] or 0 }}</strong>
+            <span>Completed items</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="mock-window">
+          <div class="mock-toolbar">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="mock-body">
+            <div class="mock-overview">
+              <div>
+                <small>Today</small>
+                <strong>Focused task dashboard</strong>
+              </div>
+              <span class="pill pill-pending">3 Pending</span>
+            </div>
+            <div class="mock-progress">
+              <div class="mock-progress-fill" style="width: 72%;"></div>
+            </div>
+            <ul class="mock-task-list">
+              <li>
+                <div>
+                  <strong>Prepare viva presentation</strong>
+                  <small>Due tomorrow</small>
+                </div>
+                <span class="pill pill-completed">Done</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Review API routes</strong>
+                  <small>Responsive checklist</small>
+                </div>
+                <span class="pill pill-pending">Pending</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Submit deployment package</strong>
+                  <small>README and PDF docs</small>
+                </div>
+                <span class="pill pill-pending">Pending</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section-block">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">Core Features</span>
+        <h2>Everything described in the project SRS, presented with a modern UI.</h2>
+        <p>
+          The application covers secure authentication, personal task privacy, CRUD operations,
+          completed or pending status updates, and responsive usability.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <h3>Secure user accounts</h3>
+          <p>
+            Registration and login are protected with hashed passwords and isolated per-user data.
+          </p>
+        </article>
+        <article class="feature-card">
+          <h3>Task CRUD workflow</h3>
+          <p>
+            Create, view, edit, delete and search tasks from a structured productivity dashboard.
+          </p>
+        </article>
+        <article class="feature-card">
+          <h3>Responsive experience</h3>
+          <p>
+            The interface adapts cleanly for laptop and mobile screens without losing functionality.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block section-soft">
+    <div class="container split-showcase">
+      <div class="showcase-copy">
+        <span class="eyebrow">Why This Fits Your Submission</span>
+        <h2>Built around the same academic structure as your documentation.</h2>
+        <ul class="check-list">
+          <li>Flask application layer with modular route blueprints.</li>
+          <li>SQLite data storage for users and task records.</li>
+          <li>HTML, CSS and JavaScript frontend with mobile-first responsiveness.</li>
+          <li>Deployment-ready serving through Waitress and environment configuration.</li>
+          <li>Deep documentation plus QA verification artifacts.</li>
+        </ul>
+      </div>
+      <div class="showcase-card">
+        <h3>Submission package includes</h3>
+        <div class="showcase-items">
+          <span>Responsive application</span>
+          <span>README with laptop setup steps</span>
+          <span>Deployment instructions</span>
+          <span>QA coverage for all required features</span>
+          <span>Project PDF documentation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
